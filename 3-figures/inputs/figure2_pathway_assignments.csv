@@ -1,0 +1,20 @@
+row in figure,family,used in,thermal,vector contact,ingestion & skin contact,inhalation (indoor air),emissions & toxicants,injury,note
+Unprocessed earth,Earth and stone,RWF,o-,o+,x+,x+,,,thermal: high thermal mass buffers heat; vector: cracks harbor vectors; ingestion: porous/hard to clean; inhalation: radon
+Adobe / cob,Earth and stone,RWF,x-,x~,,,,o+,thermal: reduces cooling needs; vector: bare cracks harbor vectors but plaster / cement wall base can reduce them; injury: collapse in earthquakes
+Wattle-and-daub,Earth and stone,W,o~,x+,,,,o+,vector: cracked mud plaster harbors triatomines; injury: collapse
+Rubble / fieldstone masonry,Earth and stone,WF,x~,,,,,x+,thermal: cooler in heat but more heat loss in cold; injury: collapse in earthquakes (Supp T1 trade-offs)
+Stabilized earth blocks,Earth and stone,W,x~,,,o-,,,thermal: thermal mass but can stay hot in hot-arid climates; inhalation: water resistant (Table 2 high)
+Thatch,Bio-based,R,x-,x+,,,,o+,thermal: cooler than metal; vector: crevices shelter insects; injury: fire
+Solid wood,Bio-based,RWF,,x+,,x+,,x~,vector: gaps; inhalation: mold; injury: frames may reduce earthquake collapse but flammable
+Engineered wood,Bio-based,RWF,x-,,,x+,x+,o+,thermal: insulated panels gave better comfort; inhalation: mold; emissions: formaldehyde; injury: fire (Table 2 low)
+Bamboo,Bio-based,RWF,,x+,,,,x~,vector: gaps; injury: flexible frames resist collapse but flammable
+Plant-fiber composites,Bio-based,RW,x-,,o+,x+,,o+,thermal: lower heat transfer; ingestion: porous (Table 2 low); inhalation: mold if damp; injury: flammable
+Fired brick,Fired clay,W,x~,x-,,,,x+,thermal: cooler when ventilated but night overheating; vector: sealed (Table 2 high); injury: collapse (Table 2 low)
+Clay tiles,Fired clay,RW,x-,x-,,,,x+,thermal: light tiles reflect sun; vector: fewer gaps than thatch; injury: earthquakes
+Concrete,Cementitious,RWF,x~,x-,x-,,,o~,thermal: overheating under uninsulated roofs; vector/ingestion: sealed cleanable floor; injury: depends on reinforcement
+Cement blocks,Cementitious,W,x~,x-,,,,o~,
+Cement plaster,Cementitious,WF,,x-,o-,,,,vector: seals cracks; ingestion: finished floor coating (Table 2 high)
+Galvanized iron / steel sheet,Metal,RW,x+,x-,,o-,,x~,thermal: hotter indoors; vector: sealed / lower mosquito survival; inhalation: moisture resistant; injury: does not burn but blown off in cyclones
+PVC / vinyl,Synthetics,WF,,,o-,o-,x+,,ingestion: cleanable (Table 2 high); inhalation: moisture resistant; emissions: phthalates
+Lead-based paint,Hazardous materials and coatings,W,,,,o+,x+,,toxicants: lead in chips and dust (refs 50-52)
+Fiber-cement (possible asbestos),Hazardous materials and coatings,RW,,,,x+,x+,x+,toxicants: asbestos fibers released when sheets weather or break (refs 44-47); injury: cyclone blow-off (Supp T1)
