@@ -3,20 +3,18 @@
 Material properties (left, grey squares 1-8), house section (centre), design features
 (right, purple circles 9-13), and a pathway legend along the bottom.
 
-Inputs:  3-figures/inputs/figure1_house_drawing.svg   house section
-         3-figures/inputs/figure1_pathway_icons.json  pathway icons and colours
+The house is drawn entirely by this script.
+
+Input:   3-figures/inputs/figure1_pathway_icons.json  pathway icons and colours
 Output:  output/figures/figure1.svg
 Run:     python3 3-figures/figure1.py
 """
-import copy, json, math
-import xml.etree.ElementTree as ET
+import json, math
 from pathlib import Path
 
 INPUTS = Path(__file__).resolve().parent / "inputs"
-SRC = INPUTS / "figure1_house_drawing.svg"
 OUT = Path(__file__).resolve().parents[1] / "output" / "figures" / "figure1.svg"
 NS = "http://www.w3.org/2000/svg"
-ET.register_namespace("", NS)
 INK, GREY, PIN, PINBG, PINTX = "#1a1a1a", "#5f5f5f", "#534AB7", "#EEEDFE", "#3C3489"
 
 # ---------- pathways: name; (colour, icon body in a 24 x 24 box) ----------
@@ -93,32 +91,122 @@ def corrugated(x1, y1, x2, y2, amp=2.2, wl=9):
     return f'<polyline points="{" ".join(pts)}" fill="none" stroke="#6E6E6E" stroke-width="2.8" stroke-linejoin="round"/>'
 
 # ---------- drawing ----------
-root = ET.parse(SRC).getroot()
-defs = "".join(ET.tostring(p, encoding="unicode") for p in root[0] if p.get("id") != "frame")
-src = list(root[2])
-def keep(i):
-    return ET.tostring(src[i], encoding="unicode")
+# Textures: small tiles of irregular dots and marks, listed as numbers so that the figure is reproducible
+def rows(s):
+    return [r.split(",") for r in s.split()]
 
-DROP = set(range(152, 200))                 # soil (drawn below), latrine, chicken coop
-DROP |= set(range(0, 152))                # trees and bushes
-DROP |= {298, 342, 362, 380, 401}        # banana plant, left awning, gutter, woman, baby, ground line
-DROP |= set(range(368, 380))                # bed net
-DROP |= set(range(389, 401))                # water tank, downpipe, tap, jerrycan
-DROP |= {209, 210}                          # floor crack (repositioned below)
-DROP |= set(range(343, 359)) | {363}        # source stove, pots and steam (own version drawn below)
-DROP |= set(range(381, 389))                # source ceiling fan (own version drawn below)
-DROP |= {341}                               # ceiling tie line below the fan
-BED = range(364, 368)
+DIRT_COLOURS = ["#7A5A36", "#8C6A43", "#A88A60", "#E6D5B8"]
+# x, y, radius, colour index
+DIRT_DOTS = rows("""
+    27.1,33.6,1.0,3 30.5,35.2,0.6,3 37.8,47.6,0.5,3 18.2,5.4,0.5,3 57.9,39.2,1.3,0 37.4,49.9,0.5,1
+    2.1,52.8,1.3,1 46.7,19.6,1.3,0 31.1,38.4,1.0,1 39.7,27.4,0.8,3 59.9,59.7,0.5,2 18.9,13.8,0.8,1
+    4.2,46.0,1.0,1 50.8,23.2,0.5,1 12.8,55.6,0.5,3 22.5,42.5,1.0,1 34.0,11.9,0.8,2 5.2,20.0,1.0,1
+    8.1,42.4,0.5,1 27.9,29.2,1.3,0 26.8,11.4,0.6,3 38.6,7.0,1.0,0 0.0,51.9,1.3,2 59.9,1.2,0.6,3
+    59.8,36.1,1.3,1 2.5,8.8,1.0,2 0.6,36.6,0.8,3 4.4,5.4,1.3,0 0.9,22.1,1.3,3 7.6,35.2,1.3,0 52.0,11.0,0.6,2
+    54.5,49.1,0.6,0 9.5,37.7,1.3,0 41.2,23.3,1.0,1 25.3,6.2,0.5,2 14.3,42.3,0.8,3 49.4,35.8,0.8,0
+    55.8,58.6,0.6,0 28.8,39.2,1.3,1 16.8,55.0,0.6,1 4.1,24.7,0.6,1 2.8,16.9,1.3,0 5.5,8.3,1.0,2
+    39.4,41.5,1.3,0 35.4,55.4,1.0,2 42.1,57.8,0.5,1 28.9,43.8,0.8,0 60.0,4.5,1.3,2 44.2,54.0,0.6,2
+    21.1,41.1,0.5,3 56.7,1.8,1.0,1 37.5,22.9,1.3,1 36.5,4.8,0.5,2 52.8,43.7,1.0,3 26.4,50.3,0.5,1
+    18.6,5.3,0.5,0 57.4,6.8,1.3,3 15.3,0.7,0.8,0 40.7,12.2,0.6,2 39.6,26.5,0.6,2 24.3,15.0,1.0,0
+    52.8,23.1,1.3,2 12.6,8.1,0.8,1 42.7,57.0,0.8,0 6.8,28.3,0.6,3 23.0,31.2,0.8,3 19.2,49.7,0.8,1
+    40.7,16.9,0.8,2 39.0,33.8,0.6,3 27.3,1.5,0.8,0
+""")
+# x, y, x radius, y radius
+DIRT_STONES = rows("""
+    44.5,45.4,3.5,2.4 10.0,9.7,2.8,2.0 37.3,23.2,2.1,1.5 14.3,46.8,2.4,1.7 41.1,43.3,2.8,2.0
+    5.9,15.8,3.2,2.2
+""")
+DIRT_MARKS = rows("30.2,56.8 28.0,59.8 8.9,50.9 39.2,13.4 23.0,53.6 21.7,27.0 11.0,53.2 0.4,33.0")
+# x, y, radius
+CONCRETE_DOTS = rows("""
+    4.0,16.6,0.6 6.8,20.2,0.45 19.4,12.3,0.6 12.7,18.9,0.35 8.9,14.0,0.35 3.5,18.0,0.35 16.7,10.5,0.6
+    18.5,9.8,0.45 0.8,7.9,0.45 16.7,15.6,0.45 0.6,17.8,0.35 3.0,22.3,0.45 3.9,17.5,0.45 11.6,4.5,0.35
+    11.3,19.7,0.35 18.7,5.0,0.6 18.1,18.3,0.6 23.7,1.7,0.6 11.4,19.8,0.35 8.2,3.5,0.6 9.8,8.8,0.45
+    12.0,7.6,0.45 9.3,0.6,0.35 3.8,17.2,0.45 0.1,1.7,0.6 18.0,5.3,0.6 7.6,23.5,0.35 4.3,4.1,0.45
+    20.0,8.0,0.6 22.3,5.9,0.35 1.6,19.5,0.45 9.0,16.4,0.6 12.5,15.8,0.35 9.8,23.7,0.6 14.2,21.2,0.45
+    12.1,16.0,0.35 3.9,1.7,0.45 18.6,11.6,0.45 1.3,6.2,0.45 0.8,6.0,0.45
+""")
+CONCRETE_CHIPS = ["6.0,7.8 4.5,11.3 2.2,8.2", "16.4,13.8 14.6,10.5 18.3,10.6", "14.0,16.4 11.4,17.3 11.9,14.6",
+                  "19.5,16.0 18.5,19.1 16.3,16.8", "11.6,12.1 11.3,15.0 9.0,13.3"]
 
-# plinth: stretch the left edge so the veranda stands on it
+def tile(name, size, body):
+    return f'<pattern id="{name}" width="{size}" height="{size}" patternUnits="userSpaceOnUse">{body}</pattern>'
+
+defs = (
+    tile("mesh", 4, '<path d="M0 0 L4 4 M4 0 L0 4" stroke="#6b6b6b" stroke-width="0.5"/>')
+    + tile("dirt", 60,
+           "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{DIRT_COLOURS[int(c)]}"/>' for x, y, r, c in DIRT_DOTS)
+           + "".join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#E2D2B4" stroke="#7A5A36" stroke-width="0.5"/>'
+                     for x, y, rx, ry in DIRT_STONES)
+           + "".join(f'<path d="M{x} {y} q3 -1 6 0" fill="none" stroke="#8C6A43" stroke-width="0.5"/>' for x, y in DIRT_MARKS))
+    + tile("conc", 24,
+           "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#555"/>' for x, y, r in CONCRETE_DOTS)
+           + "".join(f'<polygon points="{p}" fill="none" stroke="#555" stroke-width="0.45"/>' for p in CONCRETE_CHIPS)))
+
+def rect(x, y, w, h, fill, stroke=None, sw=1):
+    line = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ""
+    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}"{line}/>'
+
+def line(x1, y1, x2, y2, sw):
+    return f'<line x1="{x1:g}" y1="{y1:g}" x2="{x2:g}" y2="{y2:g}" stroke="{INK}" stroke-width="{sw}"/>'
+
+# earthen plinth: sloping sides and an uneven floor surface (one height every 10 units from x = 436).
+# The left edge is moved out by SHIFT so that the veranda stands on the plinth.
 SHIFT = 134
-def stretch(i):
-    e = copy.deepcopy(src[i]); out = []
-    for p in e.get("points").split():
-        x, y = map(float, p.split(","))
-        out.append(f"{x-SHIFT if x < 440 else x:g},{y:g}")
-    e.set("points", " ".join(out))
-    return ET.tostring(e, encoding="unicode")
+FLOOR_Y = [float(v) for v in """
+    748.0 746.5 748.2 748.4 749.3 748.1 748.4 749.6 749.5 748.8 749.5 748.7 749.4 747.6 747.6 748.7 747.2
+    746.7 747.7 747.2 746.0 746.9 747.3 746.4 747.7 746.8 747.6 747.4 747.9 749.9 748.8 750.2 749.1 749.4
+    749.8 749.2 747.7 748.4 748.2 746.9 746.4 747.9 746.9 746.1 746.7 746.3 747.7 747.3 746.7 748.6 747.3
+    748.0 747.7 749.5 748.3 749.3 748.3 748.0
+""".split()]
+FLOOR = [(436 + 10 * i, y) for i, y in enumerate(FLOOR_Y[:-1])] + [(1004, FLOOR_Y[-1])]
+SLOPE_L = [(400, 800), (403.2, 793.5), (409.2, 787.0), (412.8, 780.5), (418.5, 774.0), (423.1, 767.5), (424.8, 761.0), (429.1, 754.5)]
+SLOPE_R = [(1010.2, 754.5), (1011.8, 761.0), (1016.2, 767.5), (1024.5, 774.0), (1026.4, 780.5), (1032.7, 787.0), (1035.4, 793.5), (1040, 800)]
+def points(ps):
+    return " ".join(f"{x:g},{y:g}" for x, y in ps)
+_edge = points([(x - SHIFT, y) for x, y in SLOPE_L + FLOOR[:1]] + FLOOR[1:] + SLOPE_R)
+plinth = (f'<polygon points="{_edge}" fill="#CDB38C" stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>'
+          f'<polygon points="{_edge}" fill="url(#dirt)"/>')
+floor = (f'<path d="M{436-SHIFT} 748 L446 746.5" stroke="#5C4429" stroke-width="2"/>'
+         f'<polyline points="{points(FLOOR)}" fill="none" stroke="#5C4429" stroke-width="2" stroke-linejoin="round"/>'
+         '<g transform="translate(-97 0)">'          # crack in the earthen floor
+         '<path d="M906 746.8 L910 754 L908 760 L912 767 L913 774 L914 766 L916 759 L915 753 L918 746.2Z" '
+         'fill="#3B2A18" stroke="#3B2A18" stroke-width="0.6" stroke-linejoin="round"/>'
+         '<path d="M909 759 L903 764 L900 769 M915 763 L920 768" fill="none" stroke="#3B2A18" stroke-width="0.9" '
+         'stroke-linecap="round"/></g>')
+
+def concrete(shape):    # opaque base, then concrete texture and outline; shape is an element with a %s for its style
+    return shape % 'fill="#DADADA"' + shape % f'fill="url(#conc)" stroke="{INK}" stroke-width="1.3"'
+
+def footing(x, w, depth, foot, h):
+    return concrete(f'<path d="M{x} 748 h{w} v{depth} h{foot} v{h} h-{w+2*foot} v-{h} h{foot}Z" %s/>')
+
+def ring_beam(x, w):
+    return concrete(f'<rect x="{x}" y="468" width="{w}" height="12" %s/>')
+
+def wall(x, w, top, bottom, hollow=True):
+    """Block wall in section: a joint every 10 units above the floor (y = 748), with a cavity in each block."""
+    o = [rect(x, top, w, bottom - top, "#D4D4D4")]
+    ys = [bottom] + [y for y in range(738, 400, -10) if top < y < bottom] + [top]
+    for lo, hi in zip(ys, ys[1:]):
+        h = lo - hi
+        if hollow and h > 4:
+            o.append(rect(x + 3.5, hi + h / 4, w - 7, h / 2, "#fff", "#6a6a6a", 0.5))
+        if hi > top:
+            o.append(line(x, hi, x + w, hi, 0.7))
+    return "".join(o) + rect(x, top, w, bottom - top, "none", INK, 1.3)
+
+def outer_wall(x):      # wall above and below a screened window
+    return (wall(x, 16, 480, 560) + wall(x, 16, 655, 748)
+            + rect(x, 560, 16, 95, "url(#mesh)", INK, 1) + line(x + 8, 560, x + 8, 655, 1))
+
+walls = (
+    f'<polygon points="486,748 486,444.9 718,342 950,444.9 950,748" fill="#fff"/>'       # interior
+    + outer_wall(470) + outer_wall(950)
+    + ring_beam(466, 24) + ring_beam(946, 24)
+    + "".join(rect(x, 452.4, 16, 15.6, "url(#mesh)", INK, 0.8) for x in (470, 950))      # screened eaves
+    + line(966, 554, 1010, 572, 4)                                                       # window shade
+    + wall(708, 8, 480, 748, hollow=False) + ring_beam(704, 16))                         # partition
 
 def insulation():
     s = ""
@@ -173,7 +261,7 @@ stove = (
     + pot(590, 711) + pot(652, 699))
 collar = f'<path d="M684 700 L686 692 H702 L704 700Z" fill="{MUD}" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round"/>'
 
-# Bed: wooden frame with headboard, mattress, pillow and a draped blanket (replaces the plain bed in the source)
+# Bed: wooden frame with headboard, mattress, pillow and a draped blanket
 WOOD, BLANKET = "#E6CFA6", "#A9C3DC"
 bed = (
     f'<rect x="762" y="686" width="6" height="62" fill="{WOOD}" stroke="{INK}" stroke-width="1.2"/>'
@@ -191,40 +279,25 @@ north = (text(330, 196, "N", 20, 700, INK, "middle")
          + f'<circle cx="330" cy="224" r="21" fill="#fff" stroke="{INK}" stroke-width="1.6"/>'
            f'<path d="M330 208 L337 238 L330 231 L323 238Z" fill="{INK}"/>')
 
-d = []
-for i in range(len(src)):
-    if i == 152:
-        d.append('<rect x="30" y="800" width="1210" height="210" fill="#e4e4e4"/>')
-    if i == 343:
-        d.append(stove)
-    if i == 381:
-        d.append(fan)
-    if i in DROP:
-        continue
-    if i in range(333, 341):                # purlins: timber tint
-        d.append(keep(i).replace('#fff', '#E6CFA6'))
-    elif i in (200, 201):
-        d.append(stretch(i))
-    elif i == 208:
-        d.append(f'<path d="M{436-SHIFT} 748 L446 746.5" stroke="#5C4429" stroke-width="2"/>' + keep(i)
-                 + '<g transform="translate(-97 0)">' + keep(209) + keep(210) + "</g>")
-    elif i == 359:                          # chimney pipe: lengthened to reach the new stove
-        assert 'height="384"' in keep(i)
-        d.append(keep(i).replace('height="384"', 'height="402"') + collar)
-    elif i in BED:
-        if i == BED[0]:
-            d.append(bed)
-    else:
-        d.append(keep(i))
-    if i == 332:
-        d.append(insulation())
+roof = (corrugated(372, 494.45, 718, 341, -2.4, 8.5) + corrugated(718, 340, 1064, 494.48, -2.4, 8.5)
+        + '<path d="M702 344 L718 332 L734 344" fill="none" stroke="#6E6E6E" stroke-width="2.4"/>')
+purlins = "".join(rect(x, y, 10, 10, "#E6CFA6", INK, 1.2) for x, y in (
+    (495, 441.7), (549, 417.7), (603, 393.8), (657, 369.8), (765, 368.1), (819, 392), (873, 416), (927, 439.9)))
+chimney = (
+    rect(689, 292, 10, 402, "#fff", INK, 1.4) + collar
+    + f'<path d="M681 292 h26 l-6 -10 h-14Z" fill="#fff" stroke="{INK}" stroke-width="1.4"/>'
+      '<g fill="none" stroke="#9a9a9a" stroke-width="1.6" stroke-linecap="round">'
+      '<path d="M692 276 q-12 -16 2 -30 q14 -14 2 -32"/><path d="M702 270 q-10 -18 6 -32 q14 -12 6 -30"/></g>')
 
-    if i == 329:
-        d.append(veranda)
-        # painted face of the partition wall
-        d.append('<rect x="716.6" y="480" width="4" height="267" fill="#9FC1BC" stroke="#4f6f6b" stroke-width="0.6"/>')
-d += [north,
-      f'<path d="M30 800 H{400-SHIFT} M1040 800 H1240" stroke="{INK}" stroke-width="2.6"/>']
+# back to front
+d = [
+    '<rect x="30" y="800" width="1210" height="210" fill="#e4e4e4"/>',                   # soil
+    plinth, footing(470, 16, 88, 14, 14), footing(950, 16, 88, 14, 14), footing(708, 8, 24, 6, 8), floor,
+    walls, veranda,
+    '<rect x="716.6" y="480" width="4" height="267" fill="#9FC1BC" stroke="#4f6f6b" stroke-width="0.6"/>',   # painted face
+    roof, insulation(), purlins, stove, chimney, bed, fan, north,
+    f'<path d="M30 800 H{400-SHIFT} M1040 800 H1240" stroke="{INK}" stroke-width="2.6"/>',                 # ground line
+]
 
 pins = [
     pin(1, 606, 304, 634, 376), pin(2, 500, 356, 552, 421), pin(3, 532, 524, 480, 524),
