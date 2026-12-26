@@ -59,7 +59,7 @@ Records the AI marked uncertain count as retained.
 
 3-figures/
   figure1.py … figure4.py, figureS1.py
-  inputs/                         source drawing, icons, and pathway assignments
+  inputs/                         icons and pathway assignments
 
 prompts/
   pilot/                          screening prompts v1, v2, v3
@@ -68,9 +68,6 @@ prompts/
 data/
   search/                         search terms, full query strings, country list, known key papers
   screening/                      the 61 subcategories, and records with no valid AI response
-
-output/figures/                   figures as drawn by the scripts
-archive/                          development code and notes; not needed to reproduce the results
 ```
 
 The code and prompts call the 61 subcategories (Table S1) "table rows". Three labels were revised
@@ -139,6 +136,9 @@ HH_RERANK_RUN=plastic_2026-10-12 Rscript 2-screening-ranking/main/03_rerank_revi
 # 3. Figures (each script runs on its own)
 python3 3-figures/figure1.py
 ```
+
+The scripts for Figures 1–3 and S1 save to `output/figures/`, and the script for Figure 4 saves to
+`3-figures/`. The drawn figures are not included in this repository.
 
 ## What can be reproduced
 
