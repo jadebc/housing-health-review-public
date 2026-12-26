@@ -2,7 +2,7 @@
 # Ranking of screened records within each table row, and the per-row candidate workbook.
 # Source after 0-config.R and 2-screening-ranking/screen_functions.R.
 #
-# For each (record, row) pair the AI rates directness (1-5, prompts/main/rank_<v>.md) and writes a
+# For each (record, row) pair the AI rates directness (1-5, prompts/main/rank.md) and writes a
 # one-sentence summary for that row. Candidates are ordered by:
 #   1. directness (5 first)
 #   2. evidence tier (1 SR/MA, 2 trial/quasi-experimental, 3 observational, 4 exposure/other)
@@ -11,7 +11,8 @@
 # Top N per row go to the authors; records screened "uncertain" form a backup pool, used only
 # when a row has too few candidates. Citation counts are not used.
 
-RANK_VERSION <- "v1"
+RANK_PROMPT  <- "prompts/main/rank.md"
+RANK_VERSION <- "v1"                     # label saved with the ratings; only one version was used
 TOP_N        <- 10
 
 rank_type <- type_object(
@@ -32,7 +33,7 @@ candidate_pairs <- function(screened, rows_wanted, recs = NULL) {
 }
 
 score_pairs <- function(pairs, recs) {
-  sp <- read_file(file.path("prompts/main", paste0("rank_", RANK_VERSION, ".md")))
+  sp <- read_file(RANK_PROMPT)
   d  <- pairs |> left_join(select(recs, record_id, title, abstract, keywords, journal, year, pub_type, record_type),
                            by = "record_id")
   prompts <- map(seq_len(nrow(d)), \(i) paste0("Table row: ", row_label(d$row_id[i]), "\n\n", record_text(d[i, ])))

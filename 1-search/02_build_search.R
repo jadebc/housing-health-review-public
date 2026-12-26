@@ -71,7 +71,7 @@ recall <- known |>
     found_scopus = map_lgl(doi,  \(d)  if (blank(d))  NA else scopus_count(paste0("(", q_sc, ') AND DOI("', d, '")')) > 0),
     found = coalesce(found_pubmed, FALSE) | coalesce(found_scopus, FALSE)
   ) |>
-  select(short_cite, recall_test, found, found_pubmed, found_scopus, note)
+  select(short_cite, recall_test, found, found_pubmed, found_scopus)
 write_csv(recall, file.path(DIR_SEARCH, paste0("single_search_recall_", format(Sys.Date()), ".csv")), na = "")
 cat("\nRECALL CHECK\n")
 print(select(recall, short_cite, recall_test, found, found_pubmed, found_scopus), n = Inf)

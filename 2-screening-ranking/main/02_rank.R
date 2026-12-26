@@ -11,14 +11,14 @@
 # How the AI is used in step 1:
 #   Model:   Claude Sonnet 5.5 (MODEL_SCREEN in 0-config.R) at low effort, called through the
 #            Anthropic API with the ellmer package. Each (paper, row) pair is a separate request.
-#   Given:   the ranking prompt (prompts/main/rank_v1.md), the row's label, and the paper's title,
+#   Given:   the ranking prompt (prompts/main/rank.md), the row's label, and the paper's title,
 #            abstract, keywords, journal, year, and publication type. No full text.
 #   Returns: a directness rating from 1 (does not address the row) to 5 (the row's material or
 #            feature is the main subject), and a one-sentence summary for that row.
 #   Output can differ between runs.
 #
 # Every (paper, row) pair for papers screened "include" or "uncertain" is scored for directness
-# (prompts/main/rank_v1.md) with the Batch API, in chunks whose state is saved in Box (resumable:
+# (prompts/main/rank.md) with the Batch API, in chunks whose state is saved in Box (resumable:
 # re-run to check status and collect). Uncertain papers are shown only as backup for sparse rows.
 #
 # Outputs (Box screening/):
@@ -54,7 +54,7 @@ pairs <- candidate_pairs(screened, rows_tbl$row_id, recs) |> arrange(row_id, rec
 cat("Pairs to score:", nrow(pairs), "(", n_distinct(pairs$record_id), "papers x rows )\n")
 
 # --- 1. Score pairs (GENERATIVE AI: Claude, Batch API) ------------------------------------------
-sp <- read_file(file.path("prompts/main", paste0("rank_", RANK_VERSION, ".md")))
+sp <- read_file(RANK_PROMPT)
 d  <- pairs |> left_join(select(recs, record_id, title, abstract, keywords, journal, year, pub_type, record_type), by = "record_id")
 chunks <- split(seq_len(nrow(d)), ceiling(seq_len(nrow(d)) / CHUNK))
 status <- character(length(chunks))

@@ -2,7 +2,7 @@
 # Main run: re-scores selected table rows whose labels were revised after screening
 # (data/screening/rows_ranking.csv), then rebuilds the candidate workbooks and the included-papers
 # file. Scored pairs for all other rows are kept.
-# Same ranking prompt (prompts/main/rank_<v>.md), model and settings as 02_rank.R; standard API.
+# Same ranking prompt (prompts/main/rank.md), model and settings as 02_rank.R; standard API.
 #
 # Steps, and where generative AI is used:
 #   1. Choose the pool of papers to re-score              no new AI (row tags the AI assigned in

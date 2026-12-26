@@ -16,13 +16,17 @@ TABLE_NAME <- c(T1 = "Table 1 (materials)", ST1 = "Supp Table 1 (features by exp
                 ST2 = "Supp Table 2 (design features)")
 row_label <- \(id) with(rows_tbl[rows_tbl$row_id == id, ], paste0(TABLE_NAME[table], " > ", section, " > ", row_label))
 
+# The final screening prompt, prompts/main/screen.md, is version 4: it followed the pilot versions
+# v1-v3 (prompts/pilot/screen_<version>.md). Saved results are labelled with the version.
+FINAL_SCREEN_VERSION <- "v4"
+
 # Prompt text with the table rows inserted; also copies the prompt to the outputs folder.
 build_screen_prompt <- function(version) {
-  f <- file.path("prompts", c("pilot", "main"), paste0("screen_", version, ".md"))
-  f <- f[file.exists(f)]
-  if (length(f) != 1) stop("Expected one prompt file for version ", version, ", found ", length(f))
+  f <- if (version == FINAL_SCREEN_VERSION) "prompts/main/screen.md" else
+    file.path("prompts/pilot", paste0("screen_", version, ".md"))
+  if (!file.exists(f)) stop("No prompt file for version ", version, ": ", f)
   dir.create(file.path(DIR_SCREEN, "prompts"), showWarnings = FALSE)
-  file.copy(f, file.path(DIR_SCREEN, "prompts"), overwrite = TRUE)
+  file.copy(f, file.path(DIR_SCREEN, "prompts", paste0("screen_", version, ".md")), overwrite = TRUE)
   rows_text <- paste0("- ", rows_screen$row_id, ": ", TABLE_NAME[rows_screen$table], " > ", rows_screen$section, " > ",
                       rows_screen$row_label, collapse = "\n")
   read_file(f) |> str_replace(fixed("{{ROWS}}"), rows_text)

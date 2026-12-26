@@ -1,6 +1,6 @@
 # 2-screening-ranking/main/01_screen.R
 # Main run: a generative AI model (large language model, LLM) screens every unique paper for
-# eligibility from its title and abstract (prompt v4).
+# eligibility from its title and abstract (prompts/main/screen.md).
 #
 # Steps, and where generative AI is used:
 #   1. Screen all papers                                  GENERATIVE AI (Claude Sonnet 5.5)
@@ -13,7 +13,7 @@
 #   Model:   Claude Sonnet 5.5 (MODEL_SCREEN in 0-config.R) at low effort; Claude Opus 5.5
 #            (MODEL_RETRY) at medium effort only for papers Sonnet gave no valid answer for.
 #            Called through the Anthropic API with the ellmer package; each paper is a separate request.
-#   Given:   the screening prompt (prompts/main/screen_v4.md: eligibility criteria and the 61 table
+#   Given:   the screening prompt (prompts/main/screen.md: eligibility criteria and the 61 table
 #            rows) and the paper's title, abstract, keywords, journal, year, and publication type.
 #            No full text.
 #   Returns: a decision (include / exclude / uncertain), exclusion reason, short rationale, and tags
@@ -40,7 +40,7 @@
 source("0-config.R")
 source("2-screening-ranking/screen_functions.R")
 
-PROMPT_VERSION <- "v4"
+PROMPT_VERSION <- FINAL_SCREEN_VERSION   # "v4", prompts/main/screen.md
 CHUNK      <- 5000
 MAX_CHUNKS <- as.integer(Sys.getenv("HH_MAX_CHUNKS", "999"))
 DIR_FULL   <- file.path(DIR_SCREEN, "full"); dir.create(DIR_FULL, showWarnings = FALSE, recursive = TRUE)
