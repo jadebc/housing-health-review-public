@@ -6,7 +6,7 @@ exposure (what it compares or takes as input), square = outcome (what it measure
 estimates). Steps a study covers only by embedding another method (e.g. a trial that adds
 vector sampling) are not marked; the triangulation bracket stands for combining methods.
 
-Output:  output/figures/figure4.svg
+Output:  3-figures/Figure4_interdisciplinary_sketch.svg
 Run:     python3 3-figures/figure4.py
 """
 import sys
