@@ -1,0 +1,20 @@
+# Secrets
+.Renviron
+
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Full text and raw API responses (copyright / size)
+*.pdf
+
+# Figures drawn by the scripts
+output/
+3-figures/*.svg
+
+# Pipeline outputs when HH_BOX_DIR is not set
+pipeline_output/
+
+.DS_Store
