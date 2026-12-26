@@ -9,9 +9,10 @@ vector sampling) are not marked; the triangulation bracket stands for combining 
 Output:  output/figures/figure4.svg
 Run:     python3 3-figures/figure4.py
 """
-from pathlib import Path
+import sys
 
-OUT = Path(__file__).resolve().parents[1] / "output" / "figures" / "figure4.svg"
+HERE = __file__.rsplit("/", 1)[0] if "/" in __file__ else "."
+OUT = sys.argv[1] if len(sys.argv) > 1 else f"{HERE}/Figure4_interdisciplinary_sketch.svg"
 
 W = 1200                      # viewBox width = 180 mm
 PT = W / 510.24               # viewBox units per point at 180 mm
@@ -72,11 +73,13 @@ SECTIONS = [
     ("Measuring exposures", [
         (["Building simulation"], [DESIGN], [ENV]),
         (["Biological, chemical and", "vector sampling"], [DESIGN], [ENV, EXPO]),
+        (["Experimental hut studies"], [DESIGN], [ENV, EXPO]),
         (["Thermal monitoring"], [DESIGN], [ENV, EXPO]),
     ]),
     ("Estimating health effects", [
         (["Observational studies"], [DESIGN], [HEALTH]),
         (["Randomized trials"], [DESIGN], [HEALTH]),
+        (["Climate-chamber studies"], [EXPO], [HEALTH]),
         (["Quantitative risk assessment"], [EXPO], [HEALTH]),
         (["Transmission models"], [EXPO], [HEALTH, BURDEN]),
         (["Health impact assessment"], [HEALTH], [BURDEN]),
@@ -186,6 +189,6 @@ a('</g>')
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="180mm" '
        f'height="{H / W * 180:.1f}mm" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">'
        + "".join(out) + "</svg>")
-OUT.parent.mkdir(parents=True, exist_ok=True)
-OUT.write_text(svg, encoding="utf-8")
+with open(OUT, "w") as f:
+    f.write(svg)
 print(f"wrote {OUT}  {W}x{H} = 180 x {H / W * 180:.0f} mm")
